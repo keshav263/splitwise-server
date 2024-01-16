@@ -1,0 +1,103 @@
+const bcrypt = require("bcryptjs");
+const User = require("../models/User"); // Replace with the actual path to your User model
+
+exports.signup = async (req, res) => {
+	const { name, username, email, password } = req.body;
+	console.log({ name, username, email, password });
+	try {
+		// Validate password length
+		if (password.length < 8) {
+			return res.status(400).send({
+				success: false,
+				message: "Password must be at least 8 characters",
+			});
+		}
+
+		// Validate name presence
+		if (!name.length) {
+			return res.status(400).send({
+				success: false,
+				message: "Name is required",
+			});
+		}
+
+		// Check if email already exists
+		const existingEmail = await User.findOne({ email });
+		if (existingEmail) {
+			return res.status(400).send({
+				success: false,
+				message: "Email is already registered",
+			});
+		}
+
+		// Check if username is unique
+		const existingUsername = await User.findOne({ username });
+		if (existingUsername) {
+			return res.status(400).send({
+				success: false,
+				message: "Username is already taken",
+			});
+		}
+
+		// Hash the password (with automatic salt)
+		const hashedPassword = await bcrypt.hash(password, 10);
+
+		// Create a new user instance with the hashed password
+		const newUser = new User({
+			name,
+			username,
+			email,
+			password: hashedPassword,
+		});
+
+		// Save the user to the database
+		await newUser.save();
+
+		return res.status(201).json({
+			success: true,
+			message: "User created successfully",
+		});
+	} catch (error) {
+		console.error(error);
+		return res.status(500).json({ success: false, error: error.message });
+	}
+};
+
+exports.signin = async (req, res) => {
+	const { email, password } = req.body;
+
+	try {
+		// Check if the email exists
+		const existingUser = await User.findOne({ email });
+		if (!existingUser) {
+			return res.status(401).json({
+				success: false,
+				message: "Invalid email or password",
+			});
+		}
+
+		// Verify the password
+		const isPasswordValid = await bcrypt.compare(
+			password,
+			existingUser.password
+		);
+		if (!isPasswordValid) {
+			return res.status(401).json({
+				success: false,
+				message: "Invalid email or password",
+			});
+		}
+
+		// If email and password are valid, create a JWT token
+		const token = existingUser.generateAuthToken();
+
+		return res.status(200).json({
+			success: true,
+			token,
+			message: "Sign-in successful",
+		});
+	} catch (error) {
+		console.error(error);
+		return res.status(500).json({ success: false, error: error.message });
+	}
+};
