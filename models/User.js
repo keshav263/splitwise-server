@@ -42,6 +42,12 @@ const userSchema = new Schema(
 			required: [true, "Password is required."],
 			trim: true,
 		},
+		myGroups: [
+			{
+				type: Schema.Types.ObjectId,
+				ref: "Group",
+			},
+		],
 	},
 	{
 		timestamps: true,

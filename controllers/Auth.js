@@ -1,6 +1,25 @@
 const bcrypt = require("bcryptjs");
 const User = require("../models/User"); // Replace with the actual path to your User model
 
+exports.autoLogin = async (req, res) => {
+	const { _id } = req.user;
+	try {
+		const user = await User.findById(_id).populate({
+			path: "myGroups",
+			model: "Group",
+		});
+
+		return res.status(201).json({
+			success: true,
+			message: "Logged in successfully",
+			user,
+		});
+	} catch (error) {
+		console.error(error);
+		return res.status(500).json({ success: false, error: error.message });
+	}
+};
+
 exports.signup = async (req, res) => {
 	const { name, username, email, password } = req.body;
 	console.log({ name, username, email, password });

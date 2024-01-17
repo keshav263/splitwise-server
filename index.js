@@ -12,6 +12,7 @@ const app = express();
 const http = require("http").Server(app);
 const db = require("./config/db");
 const Auth = require("./routes/Auth");
+const Group = require("./routes/Group");
 
 db();
 
@@ -25,6 +26,7 @@ app.use(xss());
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
 app.use("/auth", Auth);
+app.use("/group", Group);
 // app.use((req, res, next) => {
 // 	res.header("Access-Control-Allow-Origin", "*");
 // 	res.header(

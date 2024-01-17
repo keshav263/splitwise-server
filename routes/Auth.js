@@ -2,12 +2,13 @@ const express = require("express");
 const router = express.Router();
 
 const controller = require("../controllers/Auth");
+const auth = require("../middlewares/auth");
 
-const { signin, signup } = controller;
+const { signin, signup, autoLogin } = controller;
 
 router.use(express.json({ extended: false, limit: "10mb" }));
 
-// router.post("/autoLogin", auth, autoLogin);
+router.get("/autoLogin", auth, autoLogin);
 router.post("/signup", signup);
 // router.post("/verifySignup", verifySignup);
 // router.post("/verifySignin", verifySignin);
