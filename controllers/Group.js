@@ -40,3 +40,22 @@ exports.createGroup = async (req, res) => {
 		return res.status(500).json({ success: false, error: error.message });
 	}
 };
+
+exports.getGroup = async (req, res) => {
+	try {
+		const { groupId } = req.params;
+		const group = await Group.findById(groupId).populate({
+			path: "participants",
+			model: "User",
+			select: "userId name username email",
+		});
+		return res.status(200).json({
+			success: true,
+			message: "Group retrieved successfully",
+			group,
+		});
+	} catch (error) {
+		console.error(error);
+		return res.status(500).json({ success: false, error: error.message });
+	}
+};
