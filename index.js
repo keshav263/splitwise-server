@@ -14,6 +14,7 @@ const db = require("./config/db");
 const Auth = require("./routes/Auth");
 const Group = require("./routes/Group");
 const User = require("./routes/User");
+const Expense = require("./routes/Expense");
 
 db();
 
@@ -29,6 +30,8 @@ app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use("/auth", Auth);
 app.use("/group", Group);
 app.use("/user", User);
+app.use("/expense", Expense);
+
 // app.use((req, res, next) => {
 // 	res.header("Access-Control-Allow-Origin", "*");
 // 	res.header(
