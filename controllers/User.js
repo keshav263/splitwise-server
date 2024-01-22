@@ -29,3 +29,41 @@ exports.findUser = async (req, res) => {
 		});
 	}
 };
+
+exports.editName = async (req, res) => {
+	try {
+		const { name } = req.body;
+		const { _id } = req.user;
+
+		if (!name) {
+			return res.status(400).json({
+				success: false,
+				message: "Name is required",
+			});
+		}
+
+		const user = await User.findById(_id);
+
+		if (!user) {
+			return res.status(404).json({
+				success: false,
+				message: "User not found",
+			});
+		}
+
+		user.name = name;
+
+		await user.save();
+
+		return res.status(201).json({
+			success: true,
+			message: "Details updated successfully",
+		});
+	} catch (error) {
+		console.error(error);
+		return res.status(500).json({
+			success: false,
+			error: "Internal Server Error",
+		});
+	}
+};

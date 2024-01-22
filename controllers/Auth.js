@@ -7,6 +7,11 @@ exports.autoLogin = async (req, res) => {
 		const user = await User.findById(_id).populate({
 			path: "myGroups",
 			model: "Group",
+			populate: {
+				path: "participants",
+				model: "User",
+				select: "userId name username email",
+			},
 		});
 
 		return res.status(201).json({
@@ -75,6 +80,7 @@ exports.signup = async (req, res) => {
 		return res.status(201).json({
 			success: true,
 			message: "User created successfully",
+			user: newUser,
 		});
 	} catch (error) {
 		console.error(error);

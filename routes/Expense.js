@@ -4,10 +4,11 @@ const router = express.Router();
 const controller = require("../controllers/Expense");
 const auth = require("../middlewares/auth");
 
-const { addExpense } = controller;
+const { addExpense, editExpense } = controller;
 
 router.use(express.json({ extended: false, limit: "10mb" }));
 
 router.post("/add-expense/:groupId", auth, addExpense);
+router.post("/edit-expense/:groupId", auth, editExpense);
 
 module.exports = router;
