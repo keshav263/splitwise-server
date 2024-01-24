@@ -72,7 +72,7 @@ exports.getGroup = async (req, res) => {
 		const group = await Group.findById(groupId).populate({
 			path: "participants",
 			model: "User",
-			select: "userId name username email",
+			select: "userId name username email displayPicture",
 		});
 		return res.status(200).json({
 			success: true,

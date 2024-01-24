@@ -67,3 +67,41 @@ exports.editName = async (req, res) => {
 		});
 	}
 };
+
+exports.editDisplayPicture = async (req, res) => {
+	try {
+		const { displayPicture } = req.body;
+		const { _id } = req.user;
+
+		if (!displayPicture) {
+			return res.status(400).json({
+				success: false,
+				message: "Display Picture is required",
+			});
+		}
+
+		const user = await User.findById(_id);
+
+		if (!user) {
+			return res.status(404).json({
+				success: false,
+				message: "User not found",
+			});
+		}
+
+		user.displayPicture = displayPicture;
+
+		await user.save();
+
+		return res.status(201).json({
+			success: true,
+			message: "Details updated successfully",
+		});
+	} catch (error) {
+		console.error(error);
+		return res.status(500).json({
+			success: false,
+			error: "Internal Server Error",
+		});
+	}
+};

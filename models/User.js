@@ -14,7 +14,7 @@ const userSchema = new Schema(
 		},
 		displayPicture: {
 			type: String,
-			default: "https://source.unsplash.com/random/1",
+			default: "",
 		},
 		name: {
 			type: String,
