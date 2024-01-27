@@ -62,7 +62,7 @@ exports.createGroup = async (req, res) => {
 		});
 	} catch (error) {
 		console.error(error);
-		return res.status(500).json({ success: false, error: error.message });
+		return res.status(500).json({ success: false, message: error.message });
 	}
 };
 
@@ -87,7 +87,7 @@ exports.getGroup = async (req, res) => {
 
 exports.leaveGroup = async (req, res) => {
 	try {
-		const { _id, userId } = req.params;
+		const { _id } = req.user;
 		const { groupId } = req.body;
 
 		const group = await Group.findById(groupId);
@@ -97,13 +97,13 @@ exports.leaveGroup = async (req, res) => {
 				.json({ success: false, message: "Group not found" });
 
 		let newParticipants = group.participants.filter(
-			(participant) => participant.toString() === _id
+			(participant) => participant.toString() !== _id
 		);
 		group.participants = newParticipants;
 		await group.save();
 		const user = await User.findById(_id);
 		user.myGroups = user.myGroups.filter(
-			(group) => group.toString() === groupId
+			(group) => group.toString() !== groupId
 		);
 		await user.save();
 		return res.status(200).json({

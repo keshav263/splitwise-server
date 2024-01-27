@@ -21,7 +21,7 @@ exports.autoLogin = async (req, res) => {
 		});
 	} catch (error) {
 		console.error(error);
-		return res.status(500).json({ success: false, error: error.message });
+		return res.status(500).json({ success: false, message: error.message });
 	}
 };
 
@@ -84,7 +84,7 @@ exports.signup = async (req, res) => {
 		});
 	} catch (error) {
 		console.error(error);
-		return res.status(500).json({ success: false, error: error.message });
+		return res.status(500).json({ success: false, message: error.message });
 	}
 };
 
@@ -119,10 +119,11 @@ exports.signin = async (req, res) => {
 		return res.status(200).json({
 			success: true,
 			token,
+			user: existingUser,
 			message: "Sign-in successful",
 		});
 	} catch (error) {
 		console.error(error);
-		return res.status(500).json({ success: false, error: error.message });
+		return res.status(500).json({ success: false, message: error.message });
 	}
 };

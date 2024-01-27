@@ -25,7 +25,7 @@ exports.findUser = async (req, res) => {
 		console.error(error);
 		return res.status(500).json({
 			success: false,
-			error: "Internal Server Error",
+			message: "Internal Server Error",
 		});
 	}
 };
@@ -63,7 +63,7 @@ exports.editName = async (req, res) => {
 		console.error(error);
 		return res.status(500).json({
 			success: false,
-			error: "Internal Server Error",
+			message: "Internal Server Error",
 		});
 	}
 };
@@ -101,7 +101,7 @@ exports.editDisplayPicture = async (req, res) => {
 		console.error(error);
 		return res.status(500).json({
 			success: false,
-			error: "Internal Server Error",
+			message: "Internal Server Error",
 		});
 	}
 };

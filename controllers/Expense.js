@@ -32,7 +32,7 @@ exports.editExpense = async (req, res) => {
 		if (index === -1) {
 			return res.status(404).json({
 				success: false,
-				error: "Expense not found",
+				message: "Expense not found",
 			});
 		}
 
@@ -46,6 +46,29 @@ exports.editExpense = async (req, res) => {
 		});
 	} catch (error) {
 		console.error(error);
-		return res.status(500).json({ success: false, error: error.message });
+		return res.status(500).json({ success: false, message: error.message });
+	}
+};
+
+exports.deleteExpense = async (req, res) => {
+	try {
+		const { expenseId } = req.body;
+		const { groupId } = req.params;
+
+		const group = await Group.findById(groupId);
+
+		const expenses = group.expenses.filter((e) => e.expenseId !== expenseId);
+
+		group.expenses = expenses;
+
+		await group.save();
+		return res.status(201).json({
+			success: true,
+			message: "Expense deleted successfully",
+			expenses: group.expenses,
+		});
+	} catch (error) {
+		console.error(error);
+		return res.status(500).json({ success: false, message: error.message });
 	}
 };
