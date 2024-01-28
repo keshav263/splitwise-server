@@ -46,6 +46,7 @@ exports.createGroup = async (req, res) => {
 			name,
 			type,
 			participants: [_id],
+			expenses: [],
 		});
 
 		// Save the user to the database

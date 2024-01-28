@@ -10,7 +10,6 @@ const expenseSchema = new Schema(
 			default: function () {
 				return nanoid(10).toUpperCase();
 			},
-			unique: true,
 		},
 		description: {
 			type: String,
