@@ -77,10 +77,13 @@ exports.signup = async (req, res) => {
 		// Save the user to the database
 		await newUser.save();
 
+		const token = await newUser.generateAuthToken();
+
 		return res.status(201).json({
 			success: true,
 			message: "User created successfully",
 			user: newUser,
+			token,
 		});
 	} catch (error) {
 		console.error(error);
