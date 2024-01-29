@@ -86,6 +86,47 @@ exports.getGroup = async (req, res) => {
 	}
 };
 
+exports.deleteGroup = async (req, res) => {
+	try {
+		const { _id } = req.user;
+		const { groupId } = req.body;
+
+		const group = await Group.findById(groupId);
+
+		if (!group) {
+			return res.status(400).json({
+				success: false,
+				message: "Group not found",
+			});
+		}
+
+		// Get the participants and remove the group from their mygroups array
+		const participants = group.participants;
+
+		for (const participantId of participants) {
+			await User.findByIdAndUpdate(
+				participantId,
+				{ $pull: { mygroups: groupId } },
+				{ new: true }
+			);
+		}
+
+		// Remove the group from the database
+		await Group.findByIdAndRemove(groupId);
+
+		return res.status(200).json({
+			success: true,
+			message: "Group deleted successfully",
+		});
+	} catch (error) {
+		console.error(error);
+		return res.status(500).json({
+			success: false,
+			message: error.message,
+		});
+	}
+};
+
 exports.leaveGroup = async (req, res) => {
 	try {
 		const { _id } = req.user;
@@ -98,7 +139,7 @@ exports.leaveGroup = async (req, res) => {
 				.json({ success: false, message: "Group not found" });
 
 		let newParticipants = group.participants.filter(
-			(participant) => participant.toString() !== _id
+			(participant) => participant.toString() !== _id.toString()
 		);
 		group.participants = newParticipants;
 		await group.save();

@@ -11,11 +11,13 @@ const {
 	getGroupDetails,
 	addMember,
 	editName,
+	deleteGroup,
 } = controller;
 router.use(express.json({ extended: false, limit: "10mb" }));
 
 router.post("/edit-name", auth, editName);
 router.post("/create-group", auth, createGroup);
+router.post("/delete-group", auth, deleteGroup);
 
 router.post("/add-member", addMember);
 
