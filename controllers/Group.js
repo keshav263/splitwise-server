@@ -70,6 +70,11 @@ exports.createGroup = async (req, res) => {
 exports.getGroup = async (req, res) => {
 	try {
 		const { groupId } = req.params;
+		if (!groupId) {
+			return res
+				.status(400)
+				.json({ success: false, message: "Group not found" });
+		}
 		const group = await Group.findById(groupId).populate({
 			path: "participants",
 			model: "User",
@@ -112,7 +117,7 @@ exports.deleteGroup = async (req, res) => {
 		}
 
 		// Remove the group from the database
-		await Group.findByIdAndRemove(groupId);
+		await Group.findByIdAndDelete(groupId);
 
 		return res.status(200).json({
 			success: true,
