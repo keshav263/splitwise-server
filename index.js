@@ -15,6 +15,8 @@ const Auth = require("./routes/Auth");
 const Group = require("./routes/Group");
 const User = require("./routes/User");
 const Expense = require("./routes/Expense");
+const transporter = require("./config/mailer");
+const agenda = require("./config/agenda");
 
 db();
 
@@ -51,4 +53,21 @@ app.get("/", (req, res) => {
 
 http.listen(PORT, () => {
 	console.log(chalk.blueBright(`Listening on port ${PORT}`));
+});
+
+agenda.on("ready", async (err) => {
+	if (err) {
+		console.log(chalk.redBright(err.message));
+		throw err;
+	}
+	await agenda.start();
+	console.log(chalk.cyanBright("Agenda Started"));
+});
+
+transporter.verify((error, success) => {
+	if (error) {
+		console.log(chalk.redBright(error));
+	} else {
+		console.log(chalk.greenBright("Server is ready to send emails!"));
+	}
 });

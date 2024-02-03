@@ -1,4 +1,57 @@
+const agenda = require("../config/agenda");
 const User = require("../models/User"); // Replace with the actual path to your User model
+
+exports.deleteAccount = async (req, res) => {
+	const { _id } = req.user;
+	try {
+		const user = await User.findByIdAndDelete(_id);
+
+		return res.status(200).json({
+			success: true,
+			message: "Deleted user account",
+		});
+	} catch (error) {
+		console.error(error);
+		return res.status(500).json({
+			success: false,
+			message: "Internal Server Error",
+		});
+	}
+};
+
+exports.deleteAccountRequest = async (req, res) => {
+	const { email } = req.body;
+	try {
+		// Validate username presence
+		if (!email) {
+			return res.status(400).json({
+				success: false,
+				message: "Email is required",
+			});
+		}
+
+		const user = await User.findOne({ email: email });
+		if (!user) {
+			return res.status(400).json({
+				success: false,
+				message: "User not found",
+			});
+		}
+
+		agenda.now("send delete link to user", { _id: user._id });
+
+		return res.status(200).json({
+			success: true,
+			message: "Sent message on email",
+		});
+	} catch (error) {
+		console.error(error);
+		return res.status(500).json({
+			success: false,
+			message: "Internal Server Error",
+		});
+	}
+};
 
 exports.findUser = async (req, res) => {
 	const { username } = req.body;
