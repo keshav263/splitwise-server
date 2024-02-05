@@ -70,4 +70,37 @@ agenda.define("send delete link to user", async (job, done) => {
 	}
 });
 
+agenda.define("send email to change password", async (job, done) => {
+	const { email } = job.attrs.data;
+	try {
+		const user = await User.findOne({ email: email });
+		if (!user) {
+			return done();
+		}
+
+		const token = await user.generateAuthToken();
+		const mailOptions = {
+			from: "dutchkar@gmail.com",
+			to: user.email,
+			subject: `Change Password #${user.userId} | Dutchkar`,
+			html: `<p>
+				Hi ${user.name},
+                <br>
+                <br>
+                You have requested to change your password on Dutchkar. If this was not you, please ignore this email.
+                <br>
+                <br>
+                Please click the link below to change your password.
+                <br>
+                <br>
+                <a href="${process.env.CLIENT_URI}/accounts/change-password/${user.userId}/${token}">Change Password</a>
+                <br>
+			</p>`,
+		};
+		await sendEmailWithRetry(mailOptions);
+
+		done();
+	} catch (error) {}
+});
+
 module.exports = agenda;

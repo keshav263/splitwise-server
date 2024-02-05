@@ -1,5 +1,54 @@
 const bcrypt = require("bcryptjs");
 const User = require("../models/User"); // Replace with the actual path to your User model
+const agenda = require("../config/agenda");
+
+exports.editPassword = async (req, res) => {
+	try {
+		const { password } = req.body;
+		const hashedPassword = await bcrypt.hash(password, 10);
+		const user = await User.findById(req.user._id);
+		user.password = hashedPassword;
+		await user.save();
+		return res.status(201).json({
+			success: true,
+			message: "Password changed successfully",
+		});
+	} catch (error) {
+		console.error(error);
+		return res.status(500).json({ success: false, message: error.message });
+	}
+};
+
+exports.changePassword = async (req, res) => {
+	try {
+		const { email } = req.body;
+		if (!email) {
+			return res.status(400).json({
+				success: false,
+				message: "Email is required",
+			});
+		}
+		console.log({ email });
+		const user = await User.findOne({ email });
+
+		if (!user) {
+			return res.status(400).json({
+				success: false,
+				message: "User not found",
+			});
+		}
+
+		agenda.now("send email to change password", { email });
+
+		return res.status(201).json({
+			success: true,
+			message: "Sent email on the registered email",
+		});
+	} catch (error) {
+		console.error(error);
+		return res.status(500).json({ success: false, message: error.message });
+	}
+};
 
 exports.autoLogin = async (req, res) => {
 	const { _id } = req.user;

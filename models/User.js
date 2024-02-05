@@ -34,6 +34,7 @@ const userSchema = new Schema(
 			type: String,
 			trim: true,
 			lowercase: true,
+			unique: true,
 			default: "",
 			required: [true, "Email is required."],
 		},
