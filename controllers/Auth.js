@@ -59,7 +59,7 @@ exports.autoLogin = async (req, res) => {
 			populate: {
 				path: "participants",
 				model: "User",
-				select: "userId name username email",
+				select: "userId name email phoneNumber displayPicture",
 			},
 		});
 
@@ -75,8 +75,8 @@ exports.autoLogin = async (req, res) => {
 };
 
 exports.signup = async (req, res) => {
-	const { name, username, email, password } = req.body;
-	console.log({ name, username, email, password });
+	const { name, email, password, phoneNumber } = req.body;
+	console.log({ name, email, password });
 	try {
 		// Validate password length
 		if (password.length < 8) {
@@ -103,22 +103,39 @@ exports.signup = async (req, res) => {
 			});
 		}
 
-		// Check if username is unique
-		const existingUsername = await User.findOne({ username });
-		if (existingUsername) {
-			return res.status(400).send({
-				success: false,
-				message: "Username is already taken",
+		const existingPhoneNumber = await User.findOne({ phoneNumber });
+		if (existingPhoneNumber) {
+			// check if this account is still up for grabs
+			// meaning password field is still empty
+			if (existingPhoneNumber.password) {
+				return res.status(400).send({
+					success: false,
+					message: "Phone number is already registered",
+				});
+			}
+
+			// else claim this account as its own
+			const hashedPassword = await bcrypt.hash(password, 10);
+			existingPhoneNumber.password = hashedPassword;
+			existingPhoneNumber.email = email;
+			await existingPhoneNumber.save();
+
+			const token = await existingPhoneNumber.generateAuthToken();
+
+			return res.status(201).json({
+				success: true,
+				message: "User created successfully",
+				user: existingPhoneNumber,
+				token,
 			});
 		}
 
 		// Hash the password (with automatic salt)
 		const hashedPassword = await bcrypt.hash(password, 10);
-
 		// Create a new user instance with the hashed password
 		const newUser = new User({
 			name,
-			username,
+			phoneNumber,
 			email,
 			password: hashedPassword,
 		});
@@ -147,6 +164,15 @@ exports.signin = async (req, res) => {
 		// Check if the email exists
 		const existingUser = await User.findOne({ email });
 		if (!existingUser) {
+			return res.status(401).json({
+				success: false,
+				message: "Invalid email or password",
+			});
+		}
+
+		// Meaning this account is still up for grabs, any user who
+		// enters the phone number assicated with this account will claim it
+		if (existingUser.password === "") {
 			return res.status(401).json({
 				success: false,
 				message: "Invalid email or password",

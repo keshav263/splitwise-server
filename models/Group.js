@@ -100,6 +100,50 @@ const expenseSchema = new Schema(
 				default: 0,
 			},
 		},
+		addedBy: {
+			name: {
+				type: String,
+				default: "",
+			},
+			userId: {
+				type: String,
+				default: "",
+			},
+		},
+		updatedBy: [
+			{
+				name: {
+					type: String,
+					default: "",
+				},
+				userId: {
+					type: String,
+					default: "",
+				},
+				timestamp: {
+					type: Date,
+					default: Date.now(),
+				},
+			},
+		],
+		comments: [
+			{
+				by: {
+					name: {
+						type: String,
+						default: "",
+					},
+				},
+				comment: {
+					type: String,
+					default: "",
+				},
+				timestamp: {
+					type: Date,
+					default: Date.now(),
+				},
+			},
+		],
 	},
 	{
 		timestamps: true,
@@ -140,8 +184,7 @@ const groupSchema = new Schema(
 	}
 );
 
-groupSchema.index({ groupId: "text" });
-groupSchema.index({ email: "text" });
+groupSchema.index({ groupId: 1 });
 
 const Group = mongoose.model("Group", groupSchema);
 

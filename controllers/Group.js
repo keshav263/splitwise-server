@@ -1,6 +1,7 @@
 const bcrypt = require("bcryptjs");
 const User = require("../models/User"); // Replace with the actual path to your User model
 const Group = require("../models/Group");
+const agenda = require("../config/agenda");
 
 exports.editName = async (req, res) => {
 	try {
@@ -182,6 +183,89 @@ exports.getGroupDetails = async (req, res) => {
 	}
 };
 
+exports.addContacts = async (req, res) => {
+	try {
+		const { groupId, contacts } = req.body;
+
+		// contacts = []:{name,phoneNumber}
+
+		// check if any of the phone numbers already have a account on Dutchkar
+		// if yes, add those members into the group
+		// if not, create a user for those numbers using the name and number
+
+		let participantDetails = [];
+
+		const group = await Group.findById(groupId);
+		if (!group)
+			return res
+				.status(400)
+				.json({ success: false, message: "Group not found" });
+
+		for (const contact of contacts) {
+			const user = await User.findOne({
+				phoneNumber: contact.phoneNumber,
+			});
+
+			if (user) {
+				// If user exists, add them into the group
+				group.participants.push(user._id);
+				user.myGroups.push(group._id);
+				await user.save();
+				participantDetails.push({
+					name: user.name,
+					userId: user.userId,
+				});
+			} else {
+				//
+				// If user doesn't exist, add their data to the newUsers array
+				// remove all the spaces from lefr right and center in phone number and remove +91 if it is there
+				// Remove all spaces and '+' characters from the phone number
+				const cleanedPhoneNumber = contact.phoneNumber.replace(/\s|\+/g, "");
+
+				// Remove '+91' if it is present
+				const p = cleanedPhoneNumber.startsWith("91")
+					? cleanedPhoneNumber.substring(2) // Remove the first two characters if they are '91'
+					: cleanedPhoneNumber;
+				let newUser = new User({
+					name: contact.name,
+					phoneNumber: p,
+					email: `${p}@phone.com`,
+				});
+				newUser.myGroups.push(group._id);
+				await newUser.save();
+
+				participantDetails.push({
+					name: newUser.name,
+					userId: newUser.userId,
+				});
+
+				group.participants.push(newUser._id);
+			}
+		}
+
+		await group.save();
+
+		agenda.now("add contact to activity", {
+			participantDetails,
+			userId: req.user.userId,
+			name: req.user.name,
+			groupDetails: {
+				groupId,
+				type: group.type,
+				name: group.name,
+			},
+		});
+
+		return res.status(200).json({
+			success: true,
+			message: "Members added successfully",
+		});
+	} catch (error) {
+		console.error(error);
+		return res.status(500).json({ success: false, message: error.message });
+	}
+};
+
 exports.addMember = async (req, res) => {
 	try {
 		const { groupId, userId } = req.body;
@@ -198,6 +282,12 @@ exports.addMember = async (req, res) => {
 			return res
 				.status(400)
 				.json({ success: false, message: "Group not found" });
+
+		if (group.participants.includes(user._id)) {
+			return res
+				.status(200)
+				.json({ success: false, message: "User already in group" });
+		}
 
 		group.participants.push(user._id);
 		await group.save();

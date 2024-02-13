@@ -3,6 +3,179 @@ const { Schema } = mongoose;
 const jwt = require("jsonwebtoken");
 const { nanoid } = require("nanoid");
 
+const activitySchema = new Schema(
+	{
+		userId: {
+			type: String,
+			required: true,
+		},
+		type: {
+			type: String,
+			enum: ["group", "non-group"],
+			required: true,
+		},
+		action: {
+			type: String,
+			enum: ["added", "updated", "deleted", "recorded"],
+			required: true,
+		},
+		entity: {
+			type: String,
+			enum: ["user", "expense", "payment-record", ""],
+			required: true,
+		},
+		expenseDetails: {
+			expenseId: {
+				type: String,
+				default: "",
+			},
+			description: {
+				type: String,
+				default: "",
+			},
+			amount: {
+				type: Number,
+				default: 0,
+			},
+			paidBy: [
+				{
+					name: {
+						type: String,
+						default: "",
+					},
+					email: {
+						type: String,
+						default: "",
+					},
+					userId: {
+						type: String,
+						default: "",
+					},
+					amount: {
+						type: Number,
+						default: 0,
+					},
+				},
+			],
+			split: {
+				type: {
+					type: String,
+					enum: ["equally", "unequally"],
+				},
+				participants: [
+					{
+						name: {
+							type: String,
+							default: "",
+						},
+						email: {
+							type: String,
+							default: "",
+						},
+						userId: {
+							type: String,
+							default: "",
+						},
+						amount: {
+							type: Number,
+							default: 0,
+						},
+					},
+				],
+			},
+			settlement: {
+				payer: {
+					name: {
+						type: String,
+						default: "",
+					},
+					email: {
+						type: String,
+						default: "",
+					},
+					userId: {
+						type: String,
+						default: "",
+					},
+				},
+				payee: {
+					name: {
+						type: String,
+						default: "",
+					},
+					email: {
+						type: String,
+						default: "",
+					},
+					userId: {
+						type: String,
+						default: "",
+					},
+				},
+				amount: {
+					type: Number,
+					default: 0,
+				},
+			},
+		},
+		groupDetails: {
+			groupId: {
+				type: String,
+				default: "",
+			},
+			type: {
+				type: String,
+				enum: ["trip", "home", "couple", "other"],
+			},
+			name: {
+				type: String,
+				default: "",
+			},
+			participants: [
+				{
+					name: {
+						type: String,
+						default: "",
+					},
+					email: {
+						type: String,
+						default: "",
+					},
+					userId: {
+						type: String,
+						default: "",
+					},
+				},
+			],
+		},
+		by: {
+			name: {
+				type: String,
+				default: "",
+			},
+			userId: {
+				type: String,
+				default: "",
+			},
+		},
+		participantDetails: [
+			{
+				name: {
+					type: String,
+					default: "",
+				},
+				userId: {
+					type: String,
+					default: "",
+				},
+			},
+		],
+	},
+	{
+		timestamps: true,
+	}
+);
+
 const userSchema = new Schema(
 	{
 		userId: {
@@ -23,12 +196,11 @@ const userSchema = new Schema(
 			default: "",
 			required: [true, "Name is required."],
 		},
-		username: {
+		phoneNumber: {
 			type: String,
-			trim: true,
-			lowercase: true,
 			default: "",
-			required: [true, "Username is required."],
+			required: [true, "Phone Number is required."],
+			unique: true,
 		},
 		email: {
 			type: String,
@@ -40,7 +212,6 @@ const userSchema = new Schema(
 		},
 		password: {
 			type: String,
-			required: [true, "Password is required."],
 			trim: true,
 		},
 		myGroups: [
@@ -49,6 +220,7 @@ const userSchema = new Schema(
 				ref: "Group",
 			},
 		],
+		myActivities: [activitySchema],
 	},
 	{
 		timestamps: true,
@@ -60,8 +232,9 @@ userSchema.methods.generateAuthToken = function () {
 	return token;
 };
 
-userSchema.index({ username: "text" });
-userSchema.index({ email: "text" });
+userSchema.index({ userId: 1 });
+userSchema.index({ email: "text", username: "text" });
+userSchema.index({ phoneNumber: 1 });
 
 const User = mongoose.model("User", userSchema);
 

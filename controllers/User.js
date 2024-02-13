@@ -158,3 +158,27 @@ exports.editDisplayPicture = async (req, res) => {
 		});
 	}
 };
+
+exports.getMyActivities = async (req, res) => {
+	const { _id } = req.user;
+	try {
+		const user = await User.findById(_id).select("myActivities");
+		if (!user) {
+			return res.status(404).json({
+				success: false,
+				message: "User not found",
+			});
+		}
+		return res.status(200).json({
+			success: true,
+			message: "Found activities",
+			myActivities: user.myActivities,
+		});
+	} catch (error) {
+		console.error(error);
+		return res.status(500).json({
+			success: false,
+			message: "Internal Server Error",
+		});
+	}
+};

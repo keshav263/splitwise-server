@@ -12,6 +12,7 @@ const {
 	addMember,
 	editName,
 	deleteGroup,
+	addContacts,
 } = controller;
 router.use(express.json({ extended: false, limit: "10mb" }));
 
@@ -20,6 +21,7 @@ router.post("/create-group", auth, createGroup);
 router.post("/delete-group", auth, deleteGroup);
 
 router.post("/add-member", addMember);
+router.post("/add-contacts", auth, addContacts);
 
 router.post("/leave-group", auth, leaveGroup);
 router.get("/get-group/:groupId", auth, getGroup);
