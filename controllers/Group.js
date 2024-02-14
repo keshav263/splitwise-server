@@ -202,8 +202,13 @@ exports.addContacts = async (req, res) => {
 				.json({ success: false, message: "Group not found" });
 
 		for (const contact of contacts) {
+			let x = contact.phoneNumber.replace(/\s|\+/g, "");
+
+			let y = x.startsWith("91")
+				? x.substring(2) // Remove the first two characters if they are '91'
+				: x;
 			const user = await User.findOne({
-				phoneNumber: contact.phoneNumber,
+				phoneNumber: y,
 			});
 
 			if (user) {
