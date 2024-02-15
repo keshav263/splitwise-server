@@ -213,13 +213,15 @@ exports.addContacts = async (req, res) => {
 
 			if (user) {
 				// If user exists, add them into the group
-				group.participants.push(user._id);
-				user.myGroups.push(group._id);
-				await user.save();
-				participantDetails.push({
-					name: user.name,
-					userId: user.userId,
-				});
+				if (!group.participants.includes(user._id)) {
+					group.participants.push(user._id);
+					user.myGroups.push(group._id);
+					await user.save();
+					participantDetails.push({
+						name: user.name,
+						userId: user.userId,
+					});
+				}
 			} else {
 				//
 				// If user doesn't exist, add their data to the newUsers array
