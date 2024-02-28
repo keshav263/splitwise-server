@@ -202,13 +202,17 @@ exports.addContacts = async (req, res) => {
 				.json({ success: false, message: "Group not found" });
 
 		for (const contact of contacts) {
-			let x = contact.phoneNumber.replace(/\s|\+/g, "");
+			let cleanedPhoneNumber = contact.phoneNumber.replace(/\s|\+/g, "");
 
-			let y = x.startsWith("91")
-				? x.substring(2) // Remove the first two characters if they are '91'
-				: x;
+			if (
+				cleanedPhoneNumber.startsWith("91") &&
+				cleanedPhoneNumber.length === 12
+			) {
+				cleanedPhoneNumber = cleanedPhoneNumber.substring(2); // Remove the first two characters if they are '91'
+			}
+
 			const user = await User.findOne({
-				phoneNumber: y,
+				phoneNumber: cleanedPhoneNumber,
 			});
 
 			if (user) {
@@ -226,16 +230,10 @@ exports.addContacts = async (req, res) => {
 				//
 				// If user doesn't exist, add their data to the newUsers array
 				// remove all the spaces from lefr right and center in phone number and remove +91 if it is there
-				// Remove all spaces and '+' characters from the phone number
-				const cleanedPhoneNumber = contact.phoneNumber.replace(/\s|\+/g, "");
 
-				// Remove '+91' if it is present
-				const p = cleanedPhoneNumber.startsWith("91")
-					? cleanedPhoneNumber.substring(2) // Remove the first two characters if they are '91'
-					: cleanedPhoneNumber;
 				let newUser = new User({
 					name: contact.name,
-					phoneNumber: p,
+					phoneNumber: cleanedPhoneNumber,
 					email: `${p}@phone.com`,
 				});
 				newUser.myGroups.push(group._id);
