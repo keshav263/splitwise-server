@@ -202,7 +202,7 @@ exports.addContacts = async (req, res) => {
 				.json({ success: false, message: "Group not found" });
 
 		for (const contact of contacts) {
-			let cleanedPhoneNumber = contact.phoneNumber.replace(/\s|\+/g, "");
+			let cleanedPhoneNumber = contact.phoneNumber.replace(/\D/g, "");
 
 			if (
 				cleanedPhoneNumber.startsWith("91") &&
