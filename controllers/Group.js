@@ -234,7 +234,7 @@ exports.addContacts = async (req, res) => {
 				let newUser = new User({
 					name: contact.name,
 					phoneNumber: cleanedPhoneNumber,
-					email: `${p}@phone.com`,
+					email: `${cleanedPhoneNumber}@phone.com`,
 				});
 				newUser.myGroups.push(group._id);
 				await newUser.save();
