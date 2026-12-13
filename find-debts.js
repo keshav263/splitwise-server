@@ -5,7 +5,7 @@ const User = require("./models/User");
 async function connectToDatabase() {
 	try {
 		await mongoose.connect(
-			"mongodb+srv://split:split123@splitwise.du66v.mongodb.net/test?retryWrites=true",
+			process.env.MONGODB_URI,
 			{
 				useNewUrlParser: true,
 				useUnifiedTopology: true,
